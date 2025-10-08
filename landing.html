@@ -205,6 +205,31 @@
   .plan li i{color:var(--mint)}
 
   /* SURVEY */
+  .survey-card{
+    background: rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:18px; padding:24px; cursor:pointer;
+    transition:.2s transform, .2s box-shadow;
+    text-align:center;
+  }
+  .survey-card:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 14px 36px rgba(10,31,68,.28);
+    border-color: rgba(45,224,200,.35);
+  }
+  .survey-icon{
+    width:60px; height:60px; border-radius:50%;
+    background: linear-gradient(135deg, var(--mint), var(--teal));
+    display:grid; place-items:center; margin:0 auto 16px;
+    color:#0A1F44; font-size:24px;
+  }
+  .survey-card h3{ margin:0 0 8px; font-size:18px; font-weight:800 }
+  .survey-card p{ margin:0 0 16px; opacity:.85; line-height:1.5 }
+  .survey-cta{
+    display:inline-flex; align-items:center; gap:8px;
+    color:var(--mint); font-weight:700; font-size:14px;
+  }
+  
   .card-frame{padding:0;overflow:hidden;border-radius:18px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06)}
   .frame-wrap{position:relative;padding-top:min(64vw,56.25%)}
   .frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -401,13 +426,25 @@ POST /invoice/finalize    →  Stripe URL + webhook: invoice.finalized</pre>
       <h2 class="h2">Tell us your billing headaches</h2>
       <p class="muted">2-minute survey. We'll invite you to the beta and share a demo. Your feedback directly shapes the roadmap.</p>
     </div>
-    <div class="card-frame">
-      <div class="frame-wrap">
-        <!-- Replace with your Google Form embed -->
-        <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfIzdIyLf3jzB-hHMnQVGjflgUGBqfCjpCY2Q11lzCNS7glMQ/viewform?embedded=true" title="MeterMint Early Access Survey" loading="lazy"></iframe>
+    
+    <!-- Survey Options -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:18px; max-width:800px; margin:0 auto">
+      <div class="survey-card" onclick="openSurvey()">
+        <div class="survey-icon"><i class="fa-solid fa-comments"></i></div>
+        <h3>Quick Survey</h3>
+        <p>2-minute form to understand your billing challenges and product needs.</p>
+        <div class="survey-cta">Take Survey <i class="fa-solid fa-arrow-right"></i></div>
+      </div>
+      
+      <div class="survey-card" onclick="openEmailModal()">
+        <div class="survey-icon"><i class="fa-solid fa-envelope"></i></div>
+        <h3>Direct Contact</h3>
+        <p>Share your details and we'll reach out personally to discuss your needs.</p>
+        <div class="survey-cta">Get in Touch <i class="fa-solid fa-arrow-right"></i></div>
       </div>
     </div>
-    <p class="small center" style="margin-top:10px">Prefer email? <a href="mailto:founder@metermint.dev" style="color:var(--mint);text-decoration:underline">founder@metermint.dev</a></p>
+    
+    <p class="small center" style="margin-top:20px">Or email us directly: <a href="mailto:founder@metermint.tech" style="color:var(--mint);text-decoration:underline">founder@metermint.tech</a></p>
   </div>
 </section>
 
@@ -451,7 +488,7 @@ POST /invoice/finalize    →  Stripe URL + webhook: invoice.finalized</pre>
   <p class="small" style="text-align:center;padding:0 0 18px;opacity:.7">© <span id="yy"></span> MeterMint — All rights reserved.</p>
 </footer>
 
-<!-- MODAL -->
+<!-- SURVEY MODAL -->
 <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="surveyTitle" style="display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.65);position:fixed;inset:0;z-index:50;padding:18px">
   <div class="modal-card" style="width:min(880px,96vw);max-height:90vh;overflow:auto;background:#0b193a;border:1px solid rgba(255,255,255,.14);border-radius:18px;box-shadow:var(--shadow-lg)">
     <div class="modal-head" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.12)">
@@ -469,14 +506,135 @@ POST /invoice/finalize    →  Stripe URL + webhook: invoice.finalized</pre>
   </div>
 </div>
 
+<!-- EMAIL MODAL -->
+<div id="emailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="emailTitle" style="display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.65);position:fixed;inset:0;z-index:50;padding:18px">
+  <div class="modal-card" style="width:min(600px,96vw);max-height:90vh;overflow:auto;background:#0b193a;border:1px solid rgba(255,255,255,.14);border-radius:18px;box-shadow:var(--shadow-lg)">
+    <div class="modal-head" style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.12)">
+      <h3 id="emailTitle" style="margin:0;font-size:20px">Get in Touch</h3>
+      <button class="close" aria-label="Close email form" onclick="closeEmailModal()" style="background:transparent;border:none;color:#b7c6e8;font-size:22px;cursor:pointer">&times;</button>
+    </div>
+    <div class="modal-body" style="padding:24px">
+      <form id="emailForm" onsubmit="submitEmailForm(event)">
+        <div style="display:grid;gap:16px">
+          <div>
+            <label style="display:block;margin-bottom:6px;font-weight:600;color:#e8f1ff">Name *</label>
+            <input type="text" name="name" required style="width:100%;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:14px" placeholder="Your full name">
+          </div>
+          
+          <div>
+            <label style="display:block;margin-bottom:6px;font-weight:600;color:#e8f1ff">Email *</label>
+            <input type="email" name="email" required style="width:100%;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:14px" placeholder="your@company.com">
+          </div>
+          
+          <div>
+            <label style="display:block;margin-bottom:6px;font-weight:600;color:#e8f1ff">Company</label>
+            <input type="text" name="company" style="width:100%;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:14px" placeholder="Your company name">
+          </div>
+          
+          <div>
+            <label style="display:block;margin-bottom:6px;font-weight:600;color:#e8f1ff">Product Type</label>
+            <select name="productType" style="width:100%;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:14px">
+              <option value="">Select your product type</option>
+              <option value="AI API">AI API</option>
+              <option value="SaaS Platform">SaaS Platform</option>
+              <option value="Fintech">Fintech</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          
+          <div>
+            <label style="display:block;margin-bottom:6px;font-weight:600;color:#e8f1ff">Monthly Events/Users</label>
+            <select name="scale" style="width:100%;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:14px">
+              <option value="">Select your scale</option>
+              <option value="< 1K">Less than 1K</option>
+              <option value="1K-50K">1K - 50K</option>
+              <option value="50K-500K">50K - 500K</option>
+              <option value="500K+">500K+</option>
+            </select>
+          </div>
+          
+          <div>
+            <label style="display:block;margin-bottom:6px;font-weight:600;color:#e8f1ff">Current Billing Solution</label>
+            <select name="billingSolution" style="width:100%;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:14px">
+              <option value="">How do you handle billing now?</option>
+              <option value="Stripe Billing">Stripe Billing</option>
+              <option value="Manual Scripts">Manual Scripts</option>
+              <option value="Haven't implemented">Haven't implemented yet</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          
+          <div>
+            <label style="display:block;margin-bottom:6px;font-weight:600;color:#e8f1ff">Tell us about your billing challenges *</label>
+            <textarea name="challenges" required rows="4" style="width:100%;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:14px;resize:vertical" placeholder="What's your biggest pain point with current billing tools? What would you wish existed?"></textarea>
+          </div>
+          
+          <div style="margin-top:8px">
+            <button type="submit" class="btn btn-mint" style="width:100%;justify-content:center">
+              <i class="fa-solid fa-paper-plane"></i> Send Message
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <script>
   // year
   document.getElementById('yy').textContent = new Date().getFullYear();
 
-  // modal
+  // modals
   const modal = document.getElementById('modal');
+  const emailModal = document.getElementById('emailModal');
+  
   function openSurvey(){ modal.style.display = 'flex'; }
   function closeSurvey(){ modal.style.display = 'none'; }
+  
+  function openEmailModal(){ emailModal.style.display = 'flex'; }
+  function closeEmailModal(){ emailModal.style.display = 'none'; }
+
+  // email form submission
+  function submitEmailForm(event) {
+    event.preventDefault();
+    const form = event.target;
+    const formData = new FormData(form);
+    
+    // Create email content
+    const emailContent = `
+New MeterMint Early Access Request:
+
+Name: ${formData.get('name')}
+Email: ${formData.get('email')}
+Company: ${formData.get('company') || 'Not provided'}
+Product Type: ${formData.get('productType') || 'Not specified'}
+Scale: ${formData.get('scale') || 'Not specified'}
+Current Billing: ${formData.get('billingSolution') || 'Not specified'}
+
+Billing Challenges:
+${formData.get('challenges')}
+
+---
+Sent from MeterMint landing page
+    `.trim();
+    
+    // Create mailto link
+    const subject = encodeURIComponent('MeterMint Early Access Request');
+    const body = encodeURIComponent(emailContent);
+    const mailtoLink = `mailto:founder@metermint.tech?subject=${subject}&body=${body}`;
+    
+    // Open email client
+    window.location.href = mailtoLink;
+    
+    // Show success message
+    alert('Thank you! Your email client should open with a pre-filled message. Please send it to complete your early access request.');
+    
+    // Close modal
+    closeEmailModal();
+    
+    // Reset form
+    form.reset();
+  }
 
   // subtle nav darken on scroll
   const nav = document.querySelector('.nav');
